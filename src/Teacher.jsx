@@ -59,7 +59,7 @@ export default function Teacher() {
         const students = codes.map((code) => ({ code, name: code, class: "—" }));
         await call({ action: "publish", questions: qs, students, exam: { code: v.code.trim().toUpperCase(), title: v.title, kind: v.kind, paper_code: v.paper, minutes: +v.minutes, pronoun: v.pronoun } });
         setMsg("Đã phát hành. Gửi link web và mã cho học sinh."); })}>Phát hành</button>{" "}
-      <button onClick={() => run(async () => { let r; do { r = await call({ action: "grade", code: v.code.trim().toUpperCase() }); setMsg(`Còn ${r.left} bài...`); } while (r.left); const d = r.results || (await call({ action: "grade", code: v.code.trim().toUpperCase() })).results; setMsg(d.map((x) => `${x.name}: ${x.score ?? "chưa nộp"}`).join(" · ")); })}>Chấm bài đã nộp</button>
+      <button onClick={() => run(async () => { if (!v.code?.trim()) throw new Error("Hãy nhập mã bài thi (mã học sinh dùng để vào làm) vào ô đầu tiên của mục 3."); let r; do { r = await call({ action: "grade", code: v.code.trim().toUpperCase() }); setMsg(`Còn ${r.left} bài...`); } while (r.left); const d = r.results || (await call({ action: "grade", code: v.code.trim().toUpperCase() })).results; setMsg(d.map((x) => `${x.name}: ${x.score ?? "chưa nộp"}`).join(" · ")); })}>Chấm bài đã nộp</button>
       <p role="status">{msg}</p></section>
   </>);
 }
