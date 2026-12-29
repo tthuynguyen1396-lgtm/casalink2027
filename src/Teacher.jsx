@@ -43,7 +43,7 @@ export default function Teacher() {
     {qs.map((q, i) => <section key={i}><b>Câu {i + 1} ({q.type})</b> <button onClick={() => setQs(qs.filter((_, j) => j !== i))}>Xóa câu</button>
       {q.warn && <p style={{ color: "#d92027" }}>⚠ {q.warn}</p>}
       <textarea value={q.prompt} onChange={(e) => edit(i, "prompt", e.target.value)} />
-      {q.type === "mcq" && q.options.map((o, k) => <label key={k}>{"ABCD"[k]}<input value={o} onChange={(e) => edit(i, "options", q.options.map((x, m) => (m === k ? e.target.value : x)))} /></label>)}
+      {q.type === "mcq" && q.options.map((o, k) => <label key={k}>{"ABCDEFGHIJKL"[k]}<input value={o} onChange={(e) => edit(i, "options", q.options.map((x, m) => (m === k ? e.target.value : x)))} /></label>)}
       <label>{q.type === "mcq" ? "Đáp án" : "Đáp án mẫu"}<input value={q.key} onChange={(e) => edit(i, "key", e.target.value)} /></label>
       {q.type === "text" && <label>Barem chấm<textarea value={q.rubric} onChange={(e) => edit(i, "rubric", e.target.value)} /></label>}
       {q.byAI && <label style={{ color: "#d92027" }}><input type="checkbox" style={{ display: "inline", width: "auto" }} checked={q.ok} onChange={(e) => edit(i, "ok", e.target.checked)} /> AI gợi ý, GV đã kiểm tra và duyệt</label>}</section>)}
