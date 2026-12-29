@@ -71,7 +71,7 @@ export default function Results({ sb, call }) {
         Ngày làm: {new Date(d.sub.submitted_at || d.sub.started_at).toLocaleDateString("vi-VN")}<br />Giáo viên: {teacher}</p>
       <h2>Điểm: {total(d.rows)}/10 {!d.sub.approved && "(gợi ý, chưa duyệt)"}</h2>
       {qs.map((q, k) => { const r = d.rows[k]; const set = (patch) => change(i, { rows: d.rows.map((x, m) => (m === k ? { ...x, ...patch } : x)) });
-        const show = (L) => q.type === "mcq" && L ? `${L}. ${q.options["ABCD".indexOf(L)] ?? ""}` : L;
+        const show = (L) => q.type === "mcq" && L ? `${L}. ${q.options["ABCDEFGHIJKL".indexOf(L)] ?? ""}` : L;
         return <div className="item" key={q.id}>
           <p className="q"><b>Câu {q.n}.</b> {q.prompt}</p>
           <p>Con trả lời: {show(r.value) || "(bỏ trống)"}<br />Đáp án: {show(q.key)}</p>
