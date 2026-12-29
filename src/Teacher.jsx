@@ -35,19 +35,28 @@ export default function Teacher() {
         const text = [v.text, ...(await Promise.all(files.filter(isDoc).map(docText)))].join("\n");
         const media = await Promise.all(files.filter((f) => !isDoc(f)).map(prep));
         if (media.reduce((n, m) => n + m.data.length, 0) > 12e6) throw new Error("File quá nặng. Hãy chia đề thành nhiều phần nhỏ.");
-        const r = await call({ action: "parse", files: media, text, key: v.key }); setQs(r.questions); setV({ ...v, paper: r.paperCode }); const n = r.questions.length;
+        const r = await call({ action: "parse", files: media, text, key: v.key }); setQs(r.questions.map((q) => ({ ...q, ok: !q.byAI })));
+        const rand = Math.random().toString(36).slice(2, 5);
+        setV({ ...v, title: r.title || v.title, kind: r.kind || v.kind, paper: r.paperCode || v.paper, minutes: r.minutes || v.minutes, code: [r.paperCode, rand].filter(Boolean).join("-").toUpperCase() }); const n = r.questions.length;
         setMsg(`Đã tách ${n} câu${r.expected && r.expected !== n ? `, nhưng đề có vẻ có ${r.expected} câu. Hãy đối chiếu lại!` : ". Hãy rà lại từng câu."} Thiếu đáp án: ${r.questions.filter((q) => !q.key).length} câu.`); })}>AI tách câu hỏi</button><p role="status">{msg}</p></section>
     {qs.map((q, i) => <section key={i}><b>Câu {i + 1} ({q.type})</b> <button onClick={() => setQs(qs.filter((_, j) => j !== i))}>Xóa câu</button>
       {q.warn && <p style={{ color: "#d92027" }}>⚠ {q.warn}</p>}
       <textarea value={q.prompt} onChange={(e) => edit(i, "prompt", e.target.value)} />
       {q.type === "mcq" && q.options.map((o, k) => <label key={k}>{"ABCD"[k]}<input value={o} onChange={(e) => edit(i, "options", q.options.map((x, m) => (m === k ? e.target.value : x)))} /></label>)}
-      <label>Đáp án<input value={q.key} onChange={(e) => edit(i, "key", e.target.value)} /></label></section>)}
-    <section><h2>3. Thông tin & chấm bài</h2>{input("code", "Mã bài thi")}{input("title", "Tên bài")}{input("kind", "Loại bài")}{input("paper", "Mã đề")}{input("minutes", "Số phút", "input", "number")}
+      <label>{q.type === "mcq" ? "Đáp án" : "Đáp án mẫu"}<input value={q.key} onChange={(e) => edit(i, "key", e.target.value)} /></label>
+      {q.type === "text" && <label>Barem chấm<textarea value={q.rubric} onChange={(e) => edit(i, "rubric", e.target.value)} /></label>}
+      {q.byAI && <label style={{ color: "#d92027" }}><input type="checkbox" style={{ display: "inline", width: "auto" }} checked={q.ok} onChange={(e) => edit(i, "ok", e.target.checked)} /> AI gợi ý, GV đã kiểm tra và duyệt</label>}</section>)}
+    <section><h2>3. Thông tin & chấm bài</h2>{input("code", "Mã đề cho học sinh nhập (tự tạo)")}{input("title", "Tên bài")}{input("kind", "Loại bài")}{input("paper", "Mã đề gốc")}{input("minutes", "Số phút", "input", "number")}
       <label>Xưng hô<select value={v.pronoun} onChange={(e) => setV({ ...v, pronoun: e.target.value })}><option>cô</option><option>thầy</option></select></label>
-      {input("roster", "Danh sách, mỗi dòng: Mã, Họ tên, Lớp", "textarea")}
+      {input("roster", "Mã học sinh, mỗi dòng 1 mã", "textarea")}
+      <button onClick={() => setV({ ...v, roster: Array.from({ length: 15 }, () => Math.random().toString(36).slice(2, 7).toUpperCase()).join("\n") })}>Tạo sẵn 15 mã</button>{" "}
       <button className="main" disabled={!qs.length} onClick={() => run(async () => {
-        if (v.roster.trim().split("\n").some((l) => l.split(",").filter((x) => x.trim()).length < 3)) throw new Error("Mỗi dòng danh sách cần: Mã, Họ tên, Lớp");
-        const students = v.roster.trim().split("\n").map((l) => { const [code, name, cls] = l.split(",").map((x) => x?.trim()); return { code: code.toUpperCase(), name, class: cls }; });
+        const wait = qs.filter((q) => !q.ok).length;
+        if (wait) throw new Error(`Còn ${wait} câu AI gợi ý chưa duyệt.`);
+        if (!v.code || !v.title) throw new Error("Cần có mã đề và tên bài.");
+        const codes = [...new Set((v.roster || "").split(/[\n,;]+/).map((x) => x.trim().toUpperCase()).filter(Boolean))];
+        if (!codes.length) throw new Error("Cần ít nhất 1 mã học sinh.");
+        const students = codes.map((code) => ({ code, name: code, class: "—" }));
         await call({ action: "publish", questions: qs, students, exam: { code: v.code.trim().toUpperCase(), title: v.title, kind: v.kind, paper_code: v.paper, minutes: +v.minutes, pronoun: v.pronoun } });
         setMsg("Đã phát hành. Gửi link web và mã cho học sinh."); })}>Phát hành</button>{" "}
       <button onClick={() => run(async () => { let r; do { r = await call({ action: "grade", code: v.code.trim().toUpperCase() }); setMsg(`Còn ${r.left} bài...`); } while (r.left); const d = r.results || (await call({ action: "grade", code: v.code.trim().toUpperCase() })).results; setMsg(d.map((x) => `${x.name}: ${x.score ?? "chưa nộp"}`).join(" · ")); })}>Chấm bài đã nộp</button>
