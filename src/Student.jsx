@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { post } from "./api.js";
 const api = (b) => post("student", b);
 export default function Student() {
-  const [f, setF] = useState({ examCode: "", studentCode: "" });
+  const [f, setF] = useState({ examCode: "", studentId: "" });
   const [who, setWho] = useState(), [exam, setExam] = useState(), [ans, setAns] = useState({});
   const [left, setLeft] = useState(0), [msg, setMsg] = useState(""), [tip, setTip] = useState(true), [help, setHelp] = useState(false);
   const ref = useRef({}), end = useRef(0), dirty = useRef(false);
@@ -52,9 +52,11 @@ export default function Student() {
   };
   if (!exam) return (
     <section>
-      {[["examCode", "Mã bài thi"], ["studentCode", "Mã học sinh"]].map(([k, l]) => (
-        <label key={k}>{l}<input value={f[k]} onChange={(e) => { setF({ ...f, [k]: e.target.value }); setWho(); }} /></label>))}
-      {who ? <><p><b>{who.name}</b> · Lớp {who.class}</p><button className="main" onClick={start}>Đúng là con, bắt đầu</button></>
+      <label>Mã đề<input value={f.examCode} onChange={(e) => { setF({ examCode: e.target.value, studentId: "" }); setWho(); }} /></label>
+      {who ? <><label>Con là ai?<select value={f.studentId} onChange={(e) => setF({ ...f, studentId: e.target.value })}>
+          <option value="">Chọn tên của con</option>
+          {who.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class}</option>)}</select></label>
+          <button className="main" disabled={!f.studentId} onClick={start}>Đúng là con, bắt đầu</button></>
         : <button className="main" onClick={() => run(async () => { setWho(await api({ action: "join", ...f })); setMsg(""); })}>Tiếp tục</button>}
       <p role="status">{msg}</p>
     </section>);
@@ -67,7 +69,7 @@ export default function Student() {
     </header>
     {exam.questions.map((q) => (
       <section key={q.id}><p className="q"><b>Câu {q.n}.</b> {q.prompt}</p>
-        {q.type === "mcq" ? q.options.map((o, i) => { const L = "ABCD"[i]; return (
+        {q.type === "mcq" ? q.options.map((o, i) => { const L = "ABCDEFGHIJKL"[i]; return (
           <button key={L} className="opt" aria-pressed={ans[q.id] === L} onClick={() => set(q.id, L)}>{L}. {o}</button>); })
           : <><textarea aria-label={`Câu ${q.n}`} value={ans[q.id] || ""} onChange={(e) => set(q.id, e.target.value)} />
               <button onClick={() => speak(q.id)}>🎤 Nói đáp án</button></>}
