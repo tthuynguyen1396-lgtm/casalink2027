@@ -20,3 +20,21 @@ progress{width:100%;accent-color:#2fb46e}
 .dog button{position:relative;width:68px;height:68px;border-radius:50%;background:#ffc53d;border:0;font-size:34px;padding:0}
 .dog i{position:absolute;top:-22px;left:-10px;width:32px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--navy);font:700 20px/26px system-ui}
 .guide{position:fixed;left:16px;right:16px;bottom:96px}
+.po{display:none}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid #c9d6f0;padding:6px;text-align:left}
+.item{border-top:1px solid #c9d6f0;padding:8px 0}
+.warn{color:var(--red);font-weight:700}
+input.pt{display:inline;width:90px;padding:4px}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:12px}
+  main{max-width:none;padding:0}
+  main>*:not(.results),.results>*:not(.rep),.np{display:none!important}
+  .po{display:block}
+  .rep{padding:0;break-after:page}
+  .rep:last-child{break-after:auto}
+  .item{break-inside:avoid}
+  input.pt{border:0}
+}
