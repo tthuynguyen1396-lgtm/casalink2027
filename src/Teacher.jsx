@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { post } from "./api.js";
+import Results from "./Results.jsx";
 const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
 const b64 = (f) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok({ type: f.type, data: r.result.split(",")[1] }); r.readAsDataURL(f); });
 // Word -> chữ, giữ từ gạch chân bằng [ ]
@@ -46,7 +47,7 @@ export default function Teacher() {
       <label>{q.type === "mcq" ? "Đáp án" : "Đáp án mẫu"}<input value={q.key} onChange={(e) => edit(i, "key", e.target.value)} /></label>
       {q.type === "text" && <label>Barem chấm<textarea value={q.rubric} onChange={(e) => edit(i, "rubric", e.target.value)} /></label>}
       {q.byAI && <label style={{ color: "#d92027" }}><input type="checkbox" style={{ display: "inline", width: "auto" }} checked={q.ok} onChange={(e) => edit(i, "ok", e.target.checked)} /> AI gợi ý, GV đã kiểm tra và duyệt</label>}</section>)}
-    <section><h2>3. Thông tin & chấm bài</h2>{input("code", "Mã đề cho học sinh nhập (tự tạo)")}{input("title", "Tên bài")}{input("kind", "Loại bài")}{input("paper", "Mã đề gốc")}{input("minutes", "Số phút", "input", "number")}
+    <section><h2>3. Thông tin & phát hành</h2>{input("code", "Mã đề cho học sinh nhập (tự tạo)")}{input("title", "Tên bài")}{input("kind", "Loại bài")}{input("paper", "Mã đề gốc")}{input("minutes", "Số phút", "input", "number")}
       <label>Xưng hô<select value={v.pronoun} onChange={(e) => setV({ ...v, pronoun: e.target.value })}><option>cô</option><option>thầy</option></select></label>
       {input("roster", "Mã học sinh, mỗi dòng 1 mã", "textarea")}
       <button onClick={() => setV({ ...v, roster: Array.from({ length: 15 }, () => Math.random().toString(36).slice(2, 7).toUpperCase()).join("\n") })}>Tạo sẵn 15 mã</button>{" "}
@@ -59,7 +60,8 @@ export default function Teacher() {
         const students = codes.map((code) => ({ code, name: code, class: "—" }));
         await call({ action: "publish", questions: qs, students, exam: { code: v.code.trim().toUpperCase(), title: v.title, kind: v.kind, paper_code: v.paper, minutes: +v.minutes, pronoun: v.pronoun } });
         setMsg("Đã phát hành. Gửi link web và mã cho học sinh."); })}>Phát hành</button>{" "}
-      <button onClick={() => run(async () => { if (!v.code?.trim()) throw new Error("Hãy nhập mã bài thi (mã học sinh dùng để vào làm) vào ô đầu tiên của mục 3."); let r; do { r = await call({ action: "grade", code: v.code.trim().toUpperCase() }); setMsg(`Còn ${r.left} bài...`); } while (r.left); const d = r.results || (await call({ action: "grade", code: v.code.trim().toUpperCase() })).results; setMsg(d.map((x) => `${x.name}: ${x.score ?? "chưa nộp"}`).join(" · ")); })}>Chấm bài đã nộp</button>
+      
       <p role="status">{msg}</p></section>
+    <Results sb={sb} call={call} />
   </>);
 }
